@@ -54,9 +54,9 @@ export function SubmissionsReviewView({
     const q = searchQuery.toLowerCase();
     filtered = filtered.filter(
       (s) =>
-        s.ambassadorName.toLowerCase().includes(q) ||
-        s.college.toLowerCase().includes(q) ||
-        s.taskTitle.toLowerCase().includes(q)
+        (s.ambassadorName && s.ambassadorName.toLowerCase().includes(q)) ||
+        (s.college && s.college.toLowerCase().includes(q)) ||
+        (s.taskTitle && s.taskTitle.toLowerCase().includes(q))
     );
   }
 

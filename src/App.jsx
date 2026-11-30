@@ -270,10 +270,10 @@ export function App() {
       id: `sub-${Date.now()}`,
       taskId: taskId,
       taskTitle: taskObj?.title || 'Ambassador Task Deliverable',
-      ambassadorId: 'amb-5',
-      ambassadorName: currentUser.name,
-      college: currentUser.college,
-      avatar: currentUser.initials || 'RS',
+      ambassadorId: currentUser?.id || 'amb-5',
+      ambassadorName: currentUser?.name || 'Rahul Sharma',
+      college: currentUser?.college || 'NIT Silchar',
+      avatar: currentUser?.initials || 'RS',
       submittedAt: `Today, ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
       submissionType: taskObj?.submissionType || 'link',
       submissionData: submissionData,
@@ -293,6 +293,7 @@ export function App() {
     // Persist to database
     try {
       await dbService.createSubmission(newSubmission);
+      await syncDatabaseData(true);
     } catch (e) {
       console.warn('Could not persist submission to database:', e);
     }

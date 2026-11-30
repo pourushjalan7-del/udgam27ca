@@ -1,7 +1,7 @@
 // Mock participant and staff data for UDGAM'27 Campus Ambassador Portal
 export const mockUsers = {
   ambassador: {
-    id: "user-amb-1",
+    id: "amb-5",
     name: "Rahul Sharma",
     email: "rahul.sharma@example.com",
     username: "rahul123",

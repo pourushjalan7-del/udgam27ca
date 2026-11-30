@@ -185,33 +185,51 @@ export const dbService = {
     // A. Supabase
     if (isSupabaseConfigured) {
       try {
+        let rows = null;
+        // Try joined query first
         const { data, error } = await supabase
           .from('submissions')
-          .select('*')
+          .select('*, tasks(title)')
           .order('submitted_at', { ascending: false });
 
-        if (!error && data && data.length > 0) {
-          return data.map(s => ({
-            id: s.id,
-            taskId: s.task_id,
-            taskTitle: s.task_title,
-            ambassadorId: s.ambassador_id,
-            ambassadorName: s.ambassador_name,
-            college: s.college,
-            avatar: s.avatar,
-            submissionType: s.submission_type,
-            submissionData: s.submission_data,
-            fileUrl: s.file_url,
-            fileName: s.file_name,
-            fileSize: s.file_size,
-            maxPoints: s.max_points,
-            status: s.status,
-            pointsAwarded: s.points_awarded,
-            reviewedBy: s.reviewed_by,
-            reviewedAt: s.reviewed_at,
-            feedback: s.feedback,
-            submittedAt: s.submitted_at
-          }));
+        if (!error && data) {
+          rows = data;
+        } else {
+          // Fallback to plain select if foreign key join is ambiguous
+          const { data: rawData, error: rawErr } = await supabase
+            .from('submissions')
+            .select('*')
+            .order('submitted_at', { ascending: false });
+          if (!rawErr && rawData) rows = rawData;
+        }
+
+        if (rows && rows.length > 0) {
+          return rows.map(s => {
+            const resolvedTask = initialTasks.find(t => t.id === s.task_id);
+            return {
+              id: s.id,
+              taskId: s.task_id,
+              taskTitle: s.tasks?.title || s.task_title || resolvedTask?.title || 'Task Deliverable',
+              ambassadorId: s.ambassador_id,
+              ambassadorName: s.ambassador_name,
+              college: s.college,
+              avatar: s.avatar,
+              submissionType: s.submission_type,
+              submissionData: typeof s.submission_data === 'string' 
+                ? JSON.parse(s.submission_data || '{}') 
+                : (s.submission_data || {}),
+              fileUrl: s.file_url,
+              fileName: s.file_name,
+              fileSize: s.file_size,
+              maxPoints: s.max_points,
+              status: s.status,
+              pointsAwarded: s.points_awarded,
+              reviewedBy: s.reviewed_by,
+              reviewedAt: s.reviewed_at,
+              feedback: s.feedback,
+              submittedAt: s.submitted_at
+            };
+          });
         }
       } catch (err) {
         console.warn('Supabase getSubmissions failed:', err);
@@ -236,30 +254,14 @@ export const dbService = {
   },
 
   createSubmission: async (submissionPayload) => {
-    // A. Local API
-    try {
-      const res = await fetch(`${API_BASE_URL}/submissions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(submissionPayload)
-      });
-      if (res.ok) {
-        const json = await res.json();
-        return json.data || submissionPayload;
-      }
-    } catch (e) {
-      console.warn('Local DB createSubmission error:', e);
-    }
-
-    // B. Supabase
+    // A. Supabase (Primary Cloud Storage)
     if (isSupabaseConfigured) {
       try {
-        await supabase
+        const { data, error } = await supabase
           .from('submissions')
           .insert([{
             id: submissionPayload.id,
             task_id: submissionPayload.taskId,
-            task_title: submissionPayload.taskTitle,
             ambassador_id: submissionPayload.ambassadorId,
             ambassador_name: submissionPayload.ambassadorName,
             college: submissionPayload.college,
@@ -272,31 +274,42 @@ export const dbService = {
             max_points: submissionPayload.maxPoints,
             status: 'pending_review',
             submitted_at: submissionPayload.submittedAt
-          }]);
+          }])
+          .select();
+
+        if (error) {
+          console.error('❌ Supabase insert submission error:', error.message, error.details);
+        } else {
+          console.log('✅ Supabase: Submission successfully saved to cloud:', submissionPayload.id);
+        }
       } catch (e) {
-        console.warn('Supabase createSubmission error:', e);
+        console.warn('Supabase createSubmission exception:', e);
       }
+    }
+
+    // B. Local API (Development fallback)
+    try {
+      const res = await fetch(`${API_BASE_URL}/submissions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(submissionPayload)
+      });
+      if (res.ok) {
+        const json = await res.json();
+        return json.data || submissionPayload;
+      }
+    } catch (e) {
+      // Ignore local fetch error in cloud mode
     }
 
     return submissionPayload;
   },
 
   gradeSubmission: async (submissionId, gradeData) => {
-    // A. Local API
-    try {
-      await fetch(`${API_BASE_URL}/submissions/${submissionId}/grade`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(gradeData)
-      });
-    } catch (e) {
-      console.warn('Local DB gradeSubmission error:', e);
-    }
-
-    // B. Supabase
+    // A. Supabase (Cloud Primary)
     if (isSupabaseConfigured) {
       try {
-        await supabase
+        const { error } = await supabase
           .from('submissions')
           .update({
             points_awarded: gradeData.pointsAwarded,
@@ -306,9 +319,26 @@ export const dbService = {
             reviewed_at: gradeData.reviewedAt
           })
           .eq('id', submissionId);
+
+        if (error) {
+          console.error('❌ Supabase gradeSubmission error:', error.message);
+        } else {
+          console.log(`✅ Supabase: Graded submission ${submissionId}`);
+        }
       } catch (e) {
         console.warn('Supabase gradeSubmission error:', e);
       }
+    }
+
+    // B. Local API (Fallback)
+    try {
+      await fetch(`${API_BASE_URL}/submissions/${submissionId}/grade`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(gradeData)
+      });
+    } catch (e) {
+      // Local fallback
     }
 
     return gradeData;
