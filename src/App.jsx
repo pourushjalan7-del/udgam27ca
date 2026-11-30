@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { LoginPage } from './components/Auth/LoginPage';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
@@ -159,10 +159,63 @@ export function App() {
     };
   }, [syncDatabaseData]);
 
-  // Derived ambassador metrics
-  const totalTasks = tasks.length;
-  const completedTasks = tasks.filter((t) => t.status === 'completed').length;
-  const pendingTasks = tasks.filter((t) => t.status === 'pending');
+  // Derive personalized tasks and real-time status for the active ambassador
+  const personalizedTasks = useMemo(() => {
+    // Collect all submissions belonging to this ambassador
+    const userSubs = submissions.filter(
+      (s) =>
+        (currentUser?.id && s.ambassadorId === currentUser.id) ||
+        (currentUser?.name && s.ambassadorName === currentUser.name) ||
+        (currentUser?.username && (s.ambassadorId === currentUser.username || s.ambassadorName === currentUser.username)) ||
+        (currentUser?.caId && s.ambassadorId === currentUser.caId) ||
+        (currentUser?.username === 'rahul123' && (s.ambassadorId === 'amb-5' || s.ambassadorName === 'Rahul Sharma'))
+    );
+
+    const subMap = new Map();
+    userSubs.forEach((s) => {
+      if (!subMap.has(s.taskId)) {
+        subMap.set(s.taskId, s);
+      }
+    });
+
+    return tasks.map((t) => {
+      const sub = subMap.get(t.id);
+      if (sub) {
+        return {
+          ...t,
+          status: sub.status === 'needs_revision' ? 'needs_revision' : 'completed',
+          submittedDate: sub.submittedAt || 'Recently',
+          submissionData: sub.submissionData || t.submissionData,
+          submissionStatus: sub.status,
+          pointsAwarded: sub.pointsAwarded
+        };
+      }
+
+      // Preserve sample completed state for Rahul Sharma (amb-5) for tasks 1-7 if initial demo
+      if (
+        (currentUser?.id === 'amb-5' || currentUser?.username === 'rahul123') &&
+        ['task-1', 'task-2', 'task-3', 'task-4', 'task-5', 'task-6', 'task-7'].includes(t.id)
+      ) {
+        const sampleTask = initialTasks.find((it) => it.id === t.id);
+        return {
+          ...t,
+          status: 'completed',
+          submissionData: t.submissionData || sampleTask?.submissionData,
+          submittedDate: t.submittedDate || sampleTask?.submittedDate || 'Oct 2026'
+        };
+      }
+
+      return {
+        ...t,
+        status: 'pending'
+      };
+    });
+  }, [tasks, submissions, currentUser]);
+
+  // Derived real-time ambassador metrics
+  const totalTasks = personalizedTasks.length;
+  const completedTasks = personalizedTasks.filter((t) => t.status === 'completed').length;
+  const pendingTasks = personalizedTasks.filter((t) => t.status === 'pending');
   const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
   // Pending reviews for managers/admins
@@ -265,15 +318,32 @@ export function App() {
     });
     setTasks(updatedTasks);
 
+    // Keep selectedTask up to date if open
+    setSelectedTask((prev) =>
+      prev && prev.id === taskId
+        ? {
+            ...prev,
+            status: 'completed',
+            submittedDate: today,
+            submissionData: submissionData,
+          }
+        : prev
+    );
+
+    const ambId = currentUser?.id || 'amb-5';
+    const ambName = currentUser?.name || 'Rahul Sharma';
+    const ambCollege = currentUser?.college || 'NIT Silchar';
+    const ambAvatar = currentUser?.initials || 'RS';
+
     // Create a new submission record
     const newSubmission = {
       id: `sub-${Date.now()}`,
       taskId: taskId,
       taskTitle: taskObj?.title || 'Ambassador Task Deliverable',
-      ambassadorId: currentUser?.id || 'amb-5',
-      ambassadorName: currentUser?.name || 'Rahul Sharma',
-      college: currentUser?.college || 'NIT Silchar',
-      avatar: currentUser?.initials || 'RS',
+      ambassadorId: ambId,
+      ambassadorName: ambName,
+      college: ambCollege,
+      avatar: ambAvatar,
       submittedAt: `Today, ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
       submissionType: taskObj?.submissionType || 'link',
       submissionData: submissionData,
@@ -290,41 +360,48 @@ export function App() {
 
     setSubmissions([newSubmission, ...submissions]);
 
+    // Optimistically update leaderboard locally for zero-latency UI update
+    const targetAmb = leaderboard.find((a) => a.id === ambId || a.isCurrentUser);
+    const newScore = (targetAmb?.score || 0) + (taskObj?.points || 150);
+    const newCount = (targetAmb?.tasksCompleted || 0) + 1;
+    const newSpeed = Math.max(1.1, Number(((targetAmb?.speedDays || 2.4) - 0.2).toFixed(1)));
+    const newPerf = newCount >= 10 ? 'Exceptional' : newCount >= 8 ? 'Outstanding' : 'Superior';
+
+    const updatedLeaderboard = leaderboard.map((amb) => {
+      if (amb.id === ambId || amb.isCurrentUser) {
+        return {
+          ...amb,
+          tasksCompleted: newCount,
+          score: newScore,
+          speedDays: newSpeed,
+          performance: newPerf
+        };
+      }
+      return amb;
+    });
+    setLeaderboard(calculateRankings(updatedLeaderboard));
+
     // Persist to database
     try {
       await dbService.createSubmission(newSubmission);
+
+      // Persist ambassador stats to Supabase and SQLite
+      await dbService.updateAmbassadorStats(ambId, {
+        tasksCompleted: newCount,
+        score: newScore,
+        speedDays: newSpeed,
+        performance: newPerf
+      });
+
       await syncDatabaseData(true);
     } catch (e) {
       console.warn('Could not persist submission to database:', e);
     }
 
-    // Update user entry in leaderboard with faster average speed and higher points
-    const newCompletedCount = updatedTasks.filter((t) => t.status === 'completed').length;
-    const updatedLeaderboardRaw = leaderboard.map((entry) => {
-      if (entry.isCurrentUser) {
-        const newScore = entry.score + (taskObj?.points || 150);
-        const newSpeed = Math.max(1.1, Number((entry.speedDays - 0.2).toFixed(1)));
-        return {
-          ...entry,
-          tasksCompleted: newCompletedCount,
-          score: newScore,
-          speedDays: newSpeed,
-          avgSpeed: `${newSpeed} days`,
-          performance: newCompletedCount >= 10 ? 'Exceptional' : newCompletedCount >= 8 ? 'Outstanding' : 'Superior',
-        };
-      }
-      return entry;
-    });
-
-    const reorderedLeaderboard = calculateRankings(updatedLeaderboardRaw);
-    setLeaderboard(reorderedLeaderboard);
-
-    const updatedUserEntry = reorderedLeaderboard.find((e) => e.isCurrentUser);
-
     setToast({
       type: 'success',
       title: 'Task Saved & Dispatched to Database!',
-      message: `Your deliverable is in the Manager evaluation queue. Rank updated to #${updatedUserEntry?.rank || 5}!`,
+      message: `Your deliverable is in the Manager evaluation queue. Rank updated to #${userLeaderboardEntry?.rank || 5}!`,
     });
   };
 
@@ -362,9 +439,11 @@ export function App() {
 
     // If approved, update leaderboard for that ambassador
     if (targetAmbassadorId && pointsDifference !== 0) {
+      const targetAmb = leaderboard.find((amb) => amb.id === targetAmbassadorId);
+      const newScore = Math.max(0, (targetAmb?.score || 0) + pointsDifference);
+
       const updatedLeaderboardRaw = leaderboard.map((amb) => {
         if (amb.id === targetAmbassadorId) {
-          const newScore = Math.max(0, amb.score + pointsDifference);
           return {
             ...amb,
             score: newScore
@@ -373,6 +452,15 @@ export function App() {
         return amb;
       });
       setLeaderboard(calculateRankings(updatedLeaderboardRaw));
+
+      try {
+        await dbService.updateAmbassadorStats(targetAmbassadorId, {
+          score: newScore
+        });
+        await syncDatabaseData(true);
+      } catch (e) {
+        console.warn('Could not update ambassador stats after grading:', e);
+      }
     }
 
     setToast({
@@ -534,7 +622,7 @@ export function App() {
           {currentTab === 'overview' && (
             <OverviewView
               user={currentUser}
-              tasks={tasks}
+              tasks={personalizedTasks}
               onSelectTask={(task) => {
                 setSelectedTask(task);
                 setIsTaskModalOpen(true);
@@ -546,7 +634,7 @@ export function App() {
 
           {currentTab === 'tasks' && (
             <TasksView
-              tasks={tasks}
+              tasks={personalizedTasks}
               onSelectTask={(task) => {
                 setSelectedTask(task);
                 setIsTaskModalOpen(true);

@@ -664,6 +664,38 @@ export const dbService = {
     return true;
   },
 
+  updateAmbassadorStats: async (ambassadorId, statsUpdate) => {
+    // A. Supabase (Cloud Primary)
+    if (isSupabaseConfigured) {
+      try {
+        const updatePayload = {};
+        if (statsUpdate.tasksCompleted !== undefined) updatePayload.tasks_completed = statsUpdate.tasksCompleted;
+        if (statsUpdate.score !== undefined) updatePayload.total_score = statsUpdate.score;
+        if (statsUpdate.speedDays !== undefined) updatePayload.avg_speed_days = statsUpdate.speedDays;
+        if (statsUpdate.performance !== undefined) updatePayload.performance = statsUpdate.performance;
+        updatePayload.updated_at = new Date().toISOString();
+
+        await supabase
+          .from('ambassador_stats')
+          .update(updatePayload)
+          .eq('ambassador_id', ambassadorId);
+      } catch (e) {
+        console.warn('Supabase update ambassador stats error:', e);
+      }
+    }
+
+    // B. Local API (Fallback)
+    try {
+      await fetch(`${API_BASE_URL}/ambassadors/${ambassadorId}/stats`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(statsUpdate)
+      });
+    } catch (e) {}
+
+    return statsUpdate;
+  },
+
   // 6. Real Database Authentication
   login: async (username, password) => {
     // A. Check Supabase (if configured)
