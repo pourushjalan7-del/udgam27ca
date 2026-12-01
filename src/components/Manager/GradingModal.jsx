@@ -165,30 +165,56 @@ export function GradingModal({
             )}
 
             {/* Case B: FILE */}
-            {submission.submissionType === 'file' && (
-              <div className="bg-white rounded-xl p-4 border border-slate-200 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                    <File className="w-5 h-5" />
+            {submission.submissionType === 'file' && (() => {
+              const attachmentUrl = submission.fileUrl || submission.submissionData?.fileUrl;
+              const attachmentName = submission.fileName || submission.submissionData?.fileName || 'Ambassador_Report.pdf';
+              const attachmentSize = submission.fileSize || submission.submissionData?.fileSize || 'Attached';
+              const isLocalhostUrl = attachmentUrl?.startsWith('http://localhost');
+              const isBlobUrl = attachmentUrl?.startsWith('blob:');
+              const hasRemoteUrl = Boolean(attachmentUrl && !isBlobUrl);
+
+              return (
+                <div className="bg-white rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                      <File className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900 truncate">
+                        {attachmentName}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {attachmentSize} • Uploaded by ambassador
+                        {isBlobUrl && ' (Browser-only preview — bucket missing)'}
+                        {isLocalhostUrl && ' (Local server upload)'}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900 truncate">
-                      {submission.submissionData?.fileName || 'Ambassador_Report.pdf'}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {submission.submissionData?.fileSize || '3.2 MB'} • Uploaded by ambassador
-                    </p>
-                  </div>
+                  {hasRemoteUrl ? (
+                    <a
+                      href={attachmentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-colors shrink-0"
+                    >
+                      <span>View Attachment</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <span
+                      title={
+                        isBlobUrl
+                          ? 'This file was uploaded as a temporary browser blob because Supabase Storage bucket "deliverables" is not created yet.'
+                          : 'Sample submission record without an uploaded cloud file.'
+                      }
+                      className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-500 text-xs font-semibold shrink-0 cursor-not-allowed"
+                    >
+                      No Cloud File
+                    </span>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => alert(`Simulated file preview for: ${submission.submissionData?.fileName || 'Document.pdf'}`)}
-                  className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
-                >
-                  View Attachment
-                </button>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Case C: TEXT */}
             {submission.submissionType === 'text' && (

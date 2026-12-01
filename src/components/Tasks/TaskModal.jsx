@@ -40,7 +40,8 @@ export function TaskModal({ task, isOpen, onClose, onSubmitTask }) {
       if (task.submissionData.fileName) {
         setUploadedFile({
           name: task.submissionData.fileName,
-          size: task.submissionData.fileSize || '2.4 MB'
+          size: task.submissionData.fileSize || '2.4 MB',
+          url: task.submissionData.fileUrl || task.fileUrl || null
         });
       }
     } else {
@@ -336,7 +337,7 @@ export function TaskModal({ task, isOpen, onClose, onSubmitTask }) {
                         </div>
                       </div>
 
-                      {task.status !== 'completed' && (
+                      {task.status !== 'completed' ? (
                         <button
                           type="button"
                           onClick={handleRemoveFile}
@@ -345,7 +346,17 @@ export function TaskModal({ task, isOpen, onClose, onSubmitTask }) {
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
-                      )}
+                      ) : uploadedFile.url && !uploadedFile.url.startsWith('blob:') ? (
+                        <a
+                          href={uploadedFile.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition-colors shrink-0"
+                        >
+                          <span>View File</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ) : null}
                     </div>
                   )}
 

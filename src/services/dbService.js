@@ -355,9 +355,14 @@ export const dbService = {
 
         const { error: uploadError } = await supabase.storage
           .from('deliverables')
-          .upload(filePath, file);
+          .upload(filePath, file, {
+            contentType: file.type || 'application/octet-stream',
+            upsert: false
+          });
 
-        if (!uploadError) {
+        if (uploadError) {
+          console.error('❌ Supabase storage upload error (check "deliverables" bucket & policies):', uploadError.message);
+        } else {
           const { data } = supabase.storage.from('deliverables').getPublicUrl(filePath);
           const sizeKB = Math.round(file.size / 1024);
           const sizeText = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)} MB` : `${sizeKB} KB`;

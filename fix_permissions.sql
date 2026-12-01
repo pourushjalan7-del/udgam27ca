@@ -23,3 +23,19 @@ ALTER TABLE IF EXISTS public.tasks DISABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.submissions DISABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ambassador_stats DISABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.managers DISABLE ROW LEVEL SECURITY;
+
+-- 5. Create public Supabase Storage bucket 'deliverables' for ambassador file uploads
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('deliverables', 'deliverables', true)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Public storage read" ON storage.objects;
+CREATE POLICY "Public storage read"
+ON storage.objects FOR SELECT
+USING (bucket_id = 'deliverables');
+
+DROP POLICY IF EXISTS "Public storage upload" ON storage.objects;
+CREATE POLICY "Public storage upload"
+ON storage.objects FOR INSERT
+WITH CHECK (bucket_id = 'deliverables');
+

@@ -203,3 +203,19 @@ VALUES
 ('sub-105', 'task-11', 'amb-4', 'Rohan Kulkarni', 'COEP Tech Pune', 'RK', 'text', '{"text": "Met with President of Robotics Club and Literary Society. Both agreed in principle."}'::jsonb, NULL, NULL, 160, 'needs_revision', 0, 'Harshit Bajpai (Manager)', 'Nov 09, 2026, 04:30 PM', 'Please provide coordinator email addresses and phone numbers.', 'Nov 09, 2026, 01:20 PM'),
 ('sub-106', 'task-7', 'amb-5', 'Rahul Sharma', 'NIT Silchar', 'RS', 'file', '{"fileName": "UDGAM27_Potential_Participants_NIT_Silchar.xlsx", "fileSize": "84 KB"}'::jsonb, 'UDGAM27_Potential_Participants_NIT_Silchar.xlsx', '84 KB', 180, 'approved', 180, 'Debojit Barman (Manager)', 'Nov 08, 2026, 07:00 PM', 'Excellent verified list with 32 interested students across CSE batches. Full marks!', 'Nov 08, 2026, 05:15 PM')
 ON CONFLICT (id) DO NOTHING;
+
+-- 8. Storage Bucket for Uploaded Deliverables
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('deliverables', 'deliverables', true)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Public storage read" ON storage.objects;
+CREATE POLICY "Public storage read"
+ON storage.objects FOR SELECT
+USING (bucket_id = 'deliverables');
+
+DROP POLICY IF EXISTS "Public storage upload" ON storage.objects;
+CREATE POLICY "Public storage upload"
+ON storage.objects FOR INSERT
+WITH CHECK (bucket_id = 'deliverables');
+
