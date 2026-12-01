@@ -224,67 +224,96 @@ export function TasksView({ tasks, onSelectTask }) {
                   <th className="py-3.5 px-4">Deadline</th>
                   <th className="py-3.5 px-4">Submission Type</th>
                   <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4">Points Earned</th>
                   <th className="py-3.5 px-4">Submitted Date</th>
                   <th className="py-3.5 px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
-                {displayedTasks.map((task) => (
-                  <tr
-                    key={task.id}
-                    className="hover:bg-slate-50/80 transition-colors group cursor-pointer"
-                    onClick={() => onSelectTask(task)}
-                  >
-                    <td className="py-4 px-4 font-semibold text-slate-900 max-w-xs">
-                      <div className="line-clamp-1 group-hover:text-orange-600 transition-colors">
-                        {task.title}
-                      </div>
-                      <p className="text-[11px] text-slate-400 font-normal line-clamp-1 mt-0.5">
-                        {task.shortDescription}
-                      </p>
-                    </td>
-                    <td className="py-4 px-4 text-slate-500 whitespace-nowrap">
-                      {task.assignedDate}
-                    </td>
-                    <td className="py-4 px-4 font-medium text-slate-800 whitespace-nowrap">
-                      {task.deadline}
-                    </td>
-                    <td className="py-4 px-4 whitespace-nowrap">
-                      <FormatBadge type={task.submissionType} />
-                    </td>
-                    <td className="py-4 px-4 whitespace-nowrap">
-                      <StatusBadge status={task.status} />
-                    </td>
-                    <td className="py-4 px-4 text-slate-500 whitespace-nowrap">
-                      {task.submittedDate || '—'}
-                    </td>
-                    <td className="py-4 px-4 text-right whitespace-nowrap">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectTask(task);
-                        }}
-                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                          task.status === 'completed'
-                            ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                            : 'bg-orange-500 hover:bg-orange-600 text-white shadow-xs'
-                        }`}
-                      >
-                        {task.status === 'completed' ? (
-                          <>
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>View</span>
-                          </>
+                {displayedTasks.map((task) => {
+                  const isGraded =
+                    task.pointsAwarded !== null &&
+                    task.pointsAwarded !== undefined &&
+                    task.submissionStatus !== 'pending_review';
+
+                  return (
+                    <tr
+                      key={task.id}
+                      className="hover:bg-slate-50/80 transition-colors group cursor-pointer"
+                      onClick={() => onSelectTask(task)}
+                    >
+                      <td className="py-4 px-4 font-semibold text-slate-900 max-w-xs">
+                        <div className="line-clamp-1 group-hover:text-orange-600 transition-colors">
+                          {task.title}
+                        </div>
+                        <p className="text-[11px] text-slate-400 font-normal line-clamp-1 mt-0.5">
+                          {task.shortDescription}
+                        </p>
+                      </td>
+                      <td className="py-4 px-4 text-slate-500 whitespace-nowrap">
+                        {task.assignedDate}
+                      </td>
+                      <td className="py-4 px-4 font-medium text-slate-800 whitespace-nowrap">
+                        {task.deadline}
+                      </td>
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <FormatBadge type={task.submissionType} />
+                      </td>
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        <StatusBadge status={task.status} />
+                      </td>
+                      <td className="py-4 px-4 whitespace-nowrap">
+                        {isGraded ? (
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold border ${
+                              task.pointsAwarded > 0
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                            }`}
+                          >
+                            {task.pointsAwarded} / {task.points} pts
+                          </span>
+                        ) : task.submissionStatus === 'pending_review' ? (
+                          <span className="text-amber-600 font-medium italic">
+                            Awaiting Grade ({task.points} max)
+                          </span>
                         ) : (
-                          <>
-                            <span>Submit</span>
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </>
+                          <span className="text-slate-400 font-medium">
+                            Max {task.points} pts
+                          </span>
                         )}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="py-4 px-4 text-slate-500 whitespace-nowrap">
+                        {task.submittedDate || '—'}
+                      </td>
+                      <td className="py-4 px-4 text-right whitespace-nowrap">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectTask(task);
+                          }}
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                            task.status === 'completed'
+                              ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                              : 'bg-orange-500 hover:bg-orange-600 text-white shadow-xs'
+                          }`}
+                        >
+                          {task.status === 'completed' ? (
+                            <>
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>View</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>Submit</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </>
+                          )}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -292,68 +321,91 @@ export function TasksView({ tasks, onSelectTask }) {
       ) : (
         /* Tab 1 & Tab 2: Clean Card Grid Layout */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {displayedTasks.map((task) => (
-            <div
-              key={task.id}
-              className={`bg-white rounded-2xl p-5 border shadow-subtle hover:shadow-card transition-all duration-200 flex flex-col justify-between group ${
-                task.status === 'completed'
-                  ? 'border-slate-200/90'
-                  : 'border-slate-200/90 hover:border-orange-300'
-              }`}
-            >
-              <div>
-                {/* Card Top: Badges & Points */}
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <FormatBadge type={task.submissionType} />
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 font-bold border border-orange-200">
-                    +{task.points} pts
-                  </span>
+          {displayedTasks.map((task) => {
+            const isGraded =
+              task.pointsAwarded !== null &&
+              task.pointsAwarded !== undefined &&
+              task.submissionStatus !== 'pending_review';
+
+            return (
+              <div
+                key={task.id}
+                className={`bg-white rounded-2xl p-5 border shadow-subtle hover:shadow-card transition-all duration-200 flex flex-col justify-between group ${
+                  task.status === 'completed'
+                    ? 'border-slate-200/90'
+                    : 'border-slate-200/90 hover:border-orange-300'
+                }`}
+              >
+                <div>
+                  {/* Card Top: Badges & Points */}
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <FormatBadge type={task.submissionType} />
+                    {isGraded ? (
+                      <span
+                        className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${
+                          task.pointsAwarded > 0
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border-rose-200'
+                        }`}
+                      >
+                        Earned: {task.pointsAwarded} / {task.points} pts
+                      </span>
+                    ) : task.submissionStatus === 'pending_review' ? (
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200">
+                        Pending Grade ({task.points} pts)
+                      </span>
+                    ) : (
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 font-bold border border-orange-200">
+                        +{task.points} pts
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Title */}
+                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-orange-600 transition-colors line-clamp-2 leading-snug mb-2">
+                    {task.title}
+                  </h3>
+
+                  {/* Description */}
+                  <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed mb-4">
+                    {task.shortDescription}
+                  </p>
                 </div>
 
-                {/* Title */}
-                <h3 className="text-sm font-bold text-slate-900 group-hover:text-orange-600 transition-colors line-clamp-2 leading-snug mb-2">
-                  {task.title}
-                </h3>
+                {/* Card Footer: Metadata & Submit Action */}
+                <div className="pt-4 border-t border-slate-100 space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400 flex items-center gap-1 font-medium">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                      Due {task.deadline}
+                    </span>
+                    <StatusBadge status={task.status} />
+                  </div>
 
-                {/* Description */}
-                <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed mb-4">
-                  {task.shortDescription}
-                </p>
-              </div>
-
-              {/* Card Footer: Metadata & Submit Action */}
-              <div className="pt-4 border-t border-slate-100 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400 flex items-center gap-1 font-medium">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    Due {task.deadline}
-                  </span>
-                  <StatusBadge status={task.status} />
+                  <button
+                    onClick={() => onSelectTask(task)}
+                    className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                      task.status === 'completed'
+                        ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                        : 'bg-orange-500 hover:bg-orange-600 text-white shadow-sm shadow-orange-500/20 group-hover:shadow-md'
+                    }`}
+                  >
+                    {task.status === 'completed' ? (
+                      <>
+                        <Eye className="w-4 h-4" />
+                        <span>View Submission Details</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Open & Submit Task</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
                 </div>
-
-                <button
-                  onClick={() => onSelectTask(task)}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                    task.status === 'completed'
-                      ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                      : 'bg-orange-500 hover:bg-orange-600 text-white shadow-sm shadow-orange-500/20 group-hover:shadow-md'
-                  }`}
-                >
-                  {task.status === 'completed' ? (
-                    <>
-                      <Eye className="w-4 h-4" />
-                      <span>View Submission Details</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Open & Submit Task</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

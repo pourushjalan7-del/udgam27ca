@@ -2,21 +2,15 @@ import React, { useState } from 'react';
 import { 
   Users, 
   Search, 
-  School, 
   Mail, 
   Phone, 
-  Trophy, 
   Award, 
-  Zap, 
   ChevronRight,
-  ExternalLink,
   Plus,
   Trash2,
   AlertTriangle,
-  X,
-  UserCheck
+  X
 } from 'lucide-react';
-import { PerformanceBadge } from '../UI/Badge';
 
 export function AmbassadorDirectory({ 
   leaderboard = [], 
@@ -56,10 +50,10 @@ export function AmbassadorDirectory({
             <span>National Ambassador Roster</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Ambassador Directory & Performance
+            Ambassador Directory & Cumulative Points
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Complete institutional records, contact channels, and submission health of all ambassadors.
+            Complete institutional records, contact channels, and cumulative points earned by all ambassadors.
           </p>
         </div>
 
@@ -106,16 +100,14 @@ export function AmbassadorDirectory({
                 <th className="py-3.5 px-4">College & Region</th>
                 <th className="py-3.5 px-4">Direct Contact</th>
                 <th className="py-3.5 px-4">Tasks Completed</th>
-                <th className="py-3.5 px-4">Total Score</th>
-                <th className="py-3.5 px-4">Speed</th>
-                <th className="py-3.5 px-4">Performance</th>
+                <th className="py-3.5 px-4">Cumulative Points Earned</th>
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {filteredAmbassadors.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="py-12 text-center text-slate-400 text-xs">
+                  <td colSpan="7" className="py-12 text-center text-slate-400 text-xs">
                     No ambassadors found matching "{searchQuery}".
                   </td>
                 </tr>
@@ -170,22 +162,12 @@ export function AmbassadorDirectory({
                         </span>
                       </td>
 
-                      {/* Score */}
-                      <td className="py-4 px-4 whitespace-nowrap font-black text-orange-600">
-                        {amb.score} pts
-                      </td>
-
-                      {/* Speed */}
-                      <td className="py-4 px-4 whitespace-nowrap text-slate-500">
-                        <span className="flex items-center gap-1">
-                          <Zap className="w-3 h-3 text-amber-500" />
-                          {amb.avgSpeed}
-                        </span>
-                      </td>
-
-                      {/* Performance */}
+                      {/* Cumulative Points Earned */}
                       <td className="py-4 px-4 whitespace-nowrap">
-                        <PerformanceBadge performance={amb.performance} />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 font-black">
+                          <Award className="w-3.5 h-3.5 text-orange-500" />
+                          {amb.score || 0} pts
+                        </span>
                       </td>
 
                       {/* Actions */}

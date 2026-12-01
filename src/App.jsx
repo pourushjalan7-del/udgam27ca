@@ -183,11 +183,19 @@ export function App() {
       if (sub) {
         return {
           ...t,
-          status: sub.status === 'needs_revision' ? 'needs_revision' : 'completed',
+          status:
+            sub.status === 'needs_revision'
+              ? 'needs_revision'
+              : sub.status === 'rejected'
+              ? 'rejected'
+              : 'completed',
           submittedDate: sub.submittedAt || 'Recently',
           submissionData: sub.submissionData || t.submissionData,
           submissionStatus: sub.status,
-          pointsAwarded: sub.pointsAwarded
+          pointsAwarded: sub.pointsAwarded,
+          feedback: sub.feedback,
+          reviewedBy: sub.reviewedBy,
+          reviewedAt: sub.reviewedAt
         };
       }
 
@@ -362,19 +370,18 @@ export function App() {
 
     // Optimistically update leaderboard locally for zero-latency UI update
     const targetAmb = leaderboard.find((a) => a.id === ambId || a.isCurrentUser);
-    const newScore = (targetAmb?.score || 0) + (taskObj?.points || 150);
-    const newCount = (targetAmb?.tasksCompleted || 0) + 1;
-    const newSpeed = Math.max(1.1, Number(((targetAmb?.speedDays || 2.4) - 0.2).toFixed(1)));
-    const newPerf = newCount >= 10 ? 'Exceptional' : newCount >= 8 ? 'Outstanding' : 'Superior';
+    const alreadySubmitted = submissions.some(
+      (s) => s.taskId === taskId && (s.ambassadorId === ambId || s.ambassadorName === ambName)
+    );
+    const newCount = alreadySubmitted
+      ? (targetAmb?.tasksCompleted || 0)
+      : (targetAmb?.tasksCompleted || 0) + 1;
 
     const updatedLeaderboard = leaderboard.map((amb) => {
       if (amb.id === ambId || amb.isCurrentUser) {
         return {
           ...amb,
-          tasksCompleted: newCount,
-          score: newScore,
-          speedDays: newSpeed,
-          performance: newPerf
+          tasksCompleted: newCount
         };
       }
       return amb;
@@ -385,12 +392,9 @@ export function App() {
     try {
       await dbService.createSubmission(newSubmission);
 
-      // Persist ambassador stats to Supabase and SQLite
+      // Persist ambassador completed count to Supabase and SQLite
       await dbService.updateAmbassadorStats(ambId, {
-        tasksCompleted: newCount,
-        score: newScore,
-        speedDays: newSpeed,
-        performance: newPerf
+        tasksCompleted: newCount
       });
 
       await syncDatabaseData(true);
@@ -401,7 +405,7 @@ export function App() {
     setToast({
       type: 'success',
       title: 'Task Saved & Dispatched to Database!',
-      message: `Your deliverable is in the Manager evaluation queue. Rank updated to #${userLeaderboardEntry?.rank || 5}!`,
+      message: 'Your deliverable is in the Manager evaluation queue. Cumulative points will update once graded.',
     });
   };
 

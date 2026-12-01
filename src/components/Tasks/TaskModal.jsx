@@ -188,9 +188,17 @@ export function TaskModal({ task, isOpen, onClose, onSubmitTask }) {
             <div className="flex flex-wrap items-center gap-2">
               <FormatBadge type={task.submissionType} />
               <StatusBadge status={task.status} />
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 font-semibold border border-orange-500/30">
-                +{task.points} Points
-              </span>
+              {task.pointsAwarded !== null &&
+              task.pointsAwarded !== undefined &&
+              task.submissionStatus !== 'pending_review' ? (
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
+                  Earned: {task.pointsAwarded} / {task.points} Points
+                </span>
+              ) : (
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 font-semibold border border-orange-500/30">
+                  +{task.points} Points
+                </span>
+              )}
             </div>
             <h2 className="text-xl font-extrabold text-white tracking-tight leading-snug">
               {task.title}
@@ -222,10 +230,36 @@ export function TaskModal({ task, isOpen, onClose, onSubmitTask }) {
               <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
               <div>
                 <p className="text-sm font-bold">Task successfully submitted!</p>
-                <p className="text-xs text-emerald-700">Your points have been recorded and your leaderboard rank updated.</p>
+                <p className="text-xs text-emerald-700">Your submission has been sent to the evaluation queue.</p>
               </div>
             </div>
           )}
+
+          {/* Evaluation Result Banner (when graded) */}
+          {task.pointsAwarded !== null &&
+            task.pointsAwarded !== undefined &&
+            task.submissionStatus !== 'pending_review' && (
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+                <Award className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div className="space-y-1 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-emerald-900">
+                      Points Earned: {task.pointsAwarded} / {task.points} pts
+                    </p>
+                    {task.reviewedBy && (
+                      <span className="text-[11px] font-medium text-emerald-700">
+                        Evaluated by {task.reviewedBy}
+                      </span>
+                    )}
+                  </div>
+                  {task.feedback && (
+                    <p className="text-xs text-emerald-800 leading-relaxed">
+                      <strong>Feedback:</strong> {task.feedback}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
 
           {/* 1. Detailed Description */}
           <div>

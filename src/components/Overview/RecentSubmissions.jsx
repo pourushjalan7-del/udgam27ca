@@ -55,12 +55,35 @@ export function RecentSubmissions({ completedTasksList, onSelectTask, onNavigate
                     {task.title}
                   </h3>
                   <div className="text-xs text-slate-500 flex items-center gap-2">
-                    <span className="text-emerald-600 font-semibold flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Verified
-                    </span>
-                    <span>•</span>
-                    <span>+{task.points} points awarded</span>
+                    {task.pointsAwarded !== null &&
+                    task.pointsAwarded !== undefined &&
+                    task.submissionStatus !== 'pending_review' ? (
+                      <>
+                        <span className="text-emerald-600 font-semibold flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Graded
+                        </span>
+                        <span>•</span>
+                        <span className="font-semibold text-emerald-700">
+                          {task.pointsAwarded} / {task.points} points earned
+                        </span>
+                      </>
+                    ) : task.submissionStatus === 'pending_review' ? (
+                      <>
+                        <span className="text-amber-600 font-semibold">Pending Review</span>
+                        <span>•</span>
+                        <span>{task.points} max pts</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-emerald-600 font-semibold flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Verified
+                        </span>
+                        <span>•</span>
+                        <span>+{task.points} points</span>
+                      </>
+                    )}
                   </div>
                 </div>
 

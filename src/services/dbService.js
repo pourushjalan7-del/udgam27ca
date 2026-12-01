@@ -439,21 +439,19 @@ export const dbService = {
         }
 
         if (rows && rows.length > 0) {
-          return rows.map(row => ({
+          const mappedRows = rows.map(row => ({
             id: row.ambassador_id,
             name: row.users?.name || 'Ambassador',
             college: row.users?.college || 'College',
             email: row.users?.email || '',
             phone: row.users?.phone || '',
             avatar: row.users?.initials || 'CA',
-            tasksCompleted: row.tasks_completed,
-            speedDays: Number(row.avg_speed_days),
-            avgSpeed: `${row.avg_speed_days} days`,
-            score: row.total_score,
+            tasksCompleted: row.tasks_completed || 0,
+            score: row.total_score || 0,
             rank: row.current_rank,
-            performance: row.performance,
             isCurrentUser: row.users?.username === 'rahul123'
           }));
+          return calculateRankings(mappedRows);
         }
       } catch (e) {
         console.warn('Supabase getLeaderboard query failed:', e);

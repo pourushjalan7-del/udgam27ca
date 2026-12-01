@@ -715,21 +715,16 @@ export const initialLeaderboard = [
 ];
 
 // Calculation helper to rank ambassadors based on:
-// 1. Number of tasks completed (primary)
-// 2. Speed of task submissions (faster = fewer days, secondary tiebreaker)
-// 3. Score
+// 1. Cumulative points earned (primary)
+// 2. Number of tasks completed (secondary tiebreaker)
 export function calculateRankings(ambassadors) {
   const sorted = [...ambassadors].sort((a, b) => {
-    // Primary: tasks completed (higher is better)
-    if (b.tasksCompleted !== a.tasksCompleted) {
-      return b.tasksCompleted - a.tasksCompleted;
+    // Primary: cumulative points earned (higher is better)
+    if ((b.score || 0) !== (a.score || 0)) {
+      return (b.score || 0) - (a.score || 0);
     }
-    // Secondary: speed in days (lower is faster/better)
-    if (a.speedDays !== b.speedDays) {
-      return a.speedDays - b.speedDays;
-    }
-    // Tertiary: points/score
-    return (b.score || 0) - (a.score || 0);
+    // Secondary: tasks completed (higher is better)
+    return (b.tasksCompleted || 0) - (a.tasksCompleted || 0);
   });
 
   return sorted.map((amb, index) => ({

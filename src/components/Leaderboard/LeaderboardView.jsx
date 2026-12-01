@@ -1,18 +1,10 @@
 import React, { useState } from 'react';
 import { 
   Trophy, 
-  Medal, 
   Search, 
-  Zap, 
   Award, 
-  TrendingUp, 
-  School, 
-  Flame, 
-  Sparkles,
-  ArrowUp,
-  Info
+  School
 } from 'lucide-react';
-import { PerformanceBadge } from '../UI/Badge';
 
 export function LeaderboardView({ leaderboardData, currentUser }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -63,7 +55,7 @@ export function LeaderboardView({ leaderboardData, currentUser }) {
                 Your Current Rank
               </p>
               <p className="text-sm font-extrabold">{userEntry.name} (You)</p>
-              <p className="text-[11px] text-orange-100">{userEntry.tasksCompleted} Tasks • {userEntry.avgSpeed} avg</p>
+              <p className="text-[11px] text-orange-100">{userEntry.tasksCompleted} Tasks • {userEntry.score || 0} pts earned</p>
             </div>
           </div>
         )}
@@ -112,8 +104,8 @@ export function LeaderboardView({ leaderboardData, currentUser }) {
                   <span className="text-[10px] text-slate-500">Tasks</span>
                 </div>
                 <div className="bg-slate-50 rounded-xl p-2">
-                  <span className="text-xs font-bold text-slate-900 block">{top2.avgSpeed}</span>
-                  <span className="text-[10px] text-slate-500">Avg Speed</span>
+                  <span className="text-xs font-bold text-orange-600 block">{top2.score || 0} pts</span>
+                  <span className="text-[10px] text-slate-500">Points Earned</span>
                 </div>
               </div>
             </div>
@@ -154,8 +146,8 @@ export function LeaderboardView({ leaderboardData, currentUser }) {
                   <span className="text-[10px] font-semibold text-amber-700">Submissions</span>
                 </div>
                 <div className="bg-amber-50/80 rounded-xl p-2.5 border border-amber-200/50">
-                  <span className="text-sm font-black text-amber-950 block">{top1.avgSpeed}</span>
-                  <span className="text-[10px] font-semibold text-amber-700">Avg Speed</span>
+                  <span className="text-sm font-black text-orange-700 block">{top1.score || 0} pts</span>
+                  <span className="text-[10px] font-semibold text-amber-700">Points Earned</span>
                 </div>
               </div>
             </div>
@@ -192,8 +184,8 @@ export function LeaderboardView({ leaderboardData, currentUser }) {
                   <span className="text-[10px] text-slate-500">Tasks</span>
                 </div>
                 <div className="bg-slate-50 rounded-xl p-2">
-                  <span className="text-xs font-bold text-slate-900 block">{top3.avgSpeed}</span>
-                  <span className="text-[10px] text-slate-500">Avg Speed</span>
+                  <span className="text-xs font-bold text-orange-600 block">{top3.score || 0} pts</span>
+                  <span className="text-[10px] text-slate-500">Points Earned</span>
                 </div>
               </div>
             </div>
@@ -209,7 +201,7 @@ export function LeaderboardView({ leaderboardData, currentUser }) {
               Complete Ambassador Rankings
             </h3>
             <p className="text-xs text-slate-500">
-              Rankings dynamically recalculate as tasks are submitted and verified.
+              Rankings dynamically recalculate by cumulative points earned as tasks are verified.
             </p>
           </div>
 
@@ -234,14 +226,13 @@ export function LeaderboardView({ leaderboardData, currentUser }) {
                 <th className="py-3.5 px-4">Participant Name</th>
                 <th className="py-3.5 px-4">College Name</th>
                 <th className="py-3.5 px-4">Tasks Completed</th>
-                <th className="py-3.5 px-4">Average Submission Speed</th>
-                <th className="py-3.5 px-4">Overall Performance</th>
+                <th className="py-3.5 px-4">Cumulative Points Earned</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-slate-500">
+                  <td colSpan={5} className="py-10 text-center text-slate-500">
                     No ambassadors matched "{searchQuery}"
                   </td>
                 </tr>
@@ -320,17 +311,12 @@ export function LeaderboardView({ leaderboardData, currentUser }) {
                         </span>
                       </td>
 
-                      {/* Average Submission Speed */}
-                      <td className="py-4 px-4 whitespace-nowrap text-slate-600">
-                        <span className="flex items-center gap-1 text-xs">
-                          <Zap className="w-3.5 h-3.5 text-amber-500" />
-                          {row.avgSpeed}
-                        </span>
-                      </td>
-
-                      {/* Overall Performance */}
+                      {/* Cumulative Points Earned */}
                       <td className="py-4 px-4 whitespace-nowrap">
-                        <PerformanceBadge performance={row.performance} />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 font-black">
+                          <Award className="w-3.5 h-3.5 text-orange-500" />
+                          {row.score || 0} pts
+                        </span>
                       </td>
                     </tr>
                   );

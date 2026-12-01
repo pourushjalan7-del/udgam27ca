@@ -11,6 +11,24 @@ export function StatusBadge({ status }) {
     );
   }
 
+  if (status === 'needs_revision') {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+        <AlertCircle className="w-3.5 h-3.5" />
+        Needs Revision
+      </span>
+    );
+  }
+
+  if (status === 'rejected') {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+        <AlertCircle className="w-3.5 h-3.5" />
+        Rejected
+      </span>
+    );
+  }
+
   return (
     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
       <Clock className="w-3.5 h-3.5 animate-pulse" />
