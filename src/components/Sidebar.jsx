@@ -215,22 +215,22 @@ export function Sidebar({
           );
         })}
 
-        {/* Helpful role-specific callout */}
-        <div className="pt-6">
-          <div className="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-700/60 shadow-inner">
-            <div className="flex items-center gap-2 text-xs font-semibold text-orange-400 mb-1">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{isAdmin ? 'System Governance' : isManager ? 'Grading Desk' : 'Campus Incentive Tier'}</span>
+        {/* Helpful role-specific callout (Admin / Manager only) */}
+        {(isAdmin || isManager) && (
+          <div className="pt-6">
+            <div className="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-700/60 shadow-inner">
+              <div className="flex items-center gap-2 text-xs font-semibold text-orange-400 mb-1">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{isAdmin ? 'System Governance' : 'Grading Desk'}</span>
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {isAdmin
+                  ? 'Only Admin can publish new deliverables and calibrate task point weightings.'
+                  : 'Review deliverables, award marks, and provide feedback to drive ambassador output.'}
+              </p>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {isAdmin 
-                ? 'Only Admin can publish new deliverables and calibrate task point weightings.'
-                : isManager
-                ? 'Review deliverables, award marks, and provide feedback to drive ambassador output.'
-                : 'Complete remaining tasks to earn exclusive E-Summit passes and official IIT Guwahati merch.'}
-            </p>
           </div>
-        </div>
+        )}
       </div>
 
       {/* User Card & Logout Footer */}

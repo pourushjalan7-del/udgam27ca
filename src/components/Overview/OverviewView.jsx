@@ -1,9 +1,8 @@
 import React from 'react';
 import { MetricCards } from './MetricCards';
-import { ProgressSection } from './ProgressSection';
 import { UpcomingTasks } from './UpcomingTasks';
 import { RecentSubmissions } from './RecentSubmissions';
-import { Sparkles, Calendar, School, Trophy, Award } from 'lucide-react';
+import { Sparkles, Trophy } from 'lucide-react';
 
 export function OverviewView({ 
   user, 
@@ -48,7 +47,6 @@ export function OverviewView({
               <p className="text-xs text-slate-300 uppercase tracking-wider font-semibold">National Rank</p>
               <div className="flex items-baseline gap-1.5 mt-0.5">
                 <span className="text-2xl font-black text-white">#{userLeaderboardEntry?.rank || 5}</span>
-                <span className="text-xs text-orange-300 font-medium">of 120+ CAs</span>
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">{user?.college}</p>
             </div>
@@ -62,14 +60,6 @@ export function OverviewView({
         completedTasks={completedTasks}
         pendingTasks={pendingTasks.length}
         completionRate={completionRate}
-      />
-
-      {/* Section A: My Progress */}
-      <ProgressSection
-        totalTasks={totalTasks}
-        completedTasks={completedTasks}
-        completionRate={completionRate}
-        onNavigateTasks={onNavigateTasks}
       />
 
       {/* Section B & C: Upcoming Tasks & Recent Submissions Grid */}

@@ -13,9 +13,7 @@ import {
   BookOpen, 
   Phone,
   Sparkles,
-  ShieldAlert,
-  CheckCircle2,
-  Key
+  ShieldAlert
 } from 'lucide-react';
 
 export function ProfileView({ user, onLogout, tasksCount, completedCount, rank }) {
@@ -84,7 +82,7 @@ export function ProfileView({ user, onLogout, tasksCount, completedCount, rank }
           </div>
 
           {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-100 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-100 mb-8">
             <div className="text-center p-2">
               <span className="text-xs text-slate-500 font-medium block">
                 {isAmbassador ? 'National Rank' : 'Portal Authority'}
@@ -93,7 +91,7 @@ export function ProfileView({ user, onLogout, tasksCount, completedCount, rank }
                 {isAmbassador ? `#${rank || 5}` : isAdmin ? 'Super Admin' : 'Manager'}
               </span>
             </div>
-            <div className="text-center p-2 border-l border-slate-200">
+            <div className="text-center p-2 sm:border-l border-slate-200">
               <span className="text-xs text-slate-500 font-medium block">
                 {isAmbassador ? 'Tasks Done' : 'Task Permissions'}
               </span>
@@ -101,69 +99,9 @@ export function ProfileView({ user, onLogout, tasksCount, completedCount, rank }
                 {isAmbassador ? `${completedCount} of ${tasksCount}` : isAdmin ? 'Add & Edit' : 'Grade Only'}
               </span>
             </div>
-            <div className="text-center p-2 border-l border-slate-200">
-              <span className="text-xs text-slate-500 font-medium block">
-                {isAmbassador ? 'Summit Tier' : 'Rankings Access'}
-              </span>
-              <span className="text-lg font-black text-orange-600 mt-0.5 block">
-                {isAmbassador ? 'Gold Star' : isAdmin ? 'Full Access' : 'Restricted'}
-              </span>
-            </div>
-            <div className="text-center p-2 border-l border-slate-200">
+            <div className="text-center p-2 sm:border-l border-slate-200">
               <span className="text-xs text-slate-500 font-medium block">Account Status</span>
               <span className="text-lg font-black text-indigo-600 mt-0.5 block">Active</span>
-            </div>
-          </div>
-
-          {/* Role Permission Scope Callout */}
-          <div className="mb-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-            <div className="flex items-center gap-2 font-bold text-slate-900 mb-2">
-              <Key className="w-4 h-4 text-orange-500" />
-              <span>Role Permissions Matrix:</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>View Assigned/Program Tasks</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {isAdmin || isManager ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                ) : (
-                  <span className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" />
-                )}
-                <span>Verify & Grade Submissions</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {isAdmin ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                ) : (
-                  <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                )}
-                <span className={isAdmin ? 'font-bold text-slate-900' : 'text-slate-400'}>
-                  Add New Tasks (Admin Only)
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                {isAdmin ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                ) : (
-                  <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                )}
-                <span className={isAdmin ? 'font-bold text-slate-900' : 'text-slate-400'}>
-                  Edit Task Points (Admin Only)
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                {isAdmin || isAmbassador ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                ) : (
-                  <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                )}
-                <span className={isAdmin || isAmbassador ? 'text-slate-900' : 'text-slate-400'}>
-                  {isAdmin ? 'Full Leaderboard Rankings' : isAmbassador ? 'Public Leaderboard' : 'Rankings Access (Restricted)'}
-                </span>
-              </div>
             </div>
           </div>
 

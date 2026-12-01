@@ -5,11 +5,7 @@ import {
   ChevronRight, 
   ShieldCheck, 
   UserCheck, 
-  Briefcase, 
-  ChevronDown,
-  Database,
-  CheckCircle2,
-  Server
+  Briefcase
 } from 'lucide-react';
 
 export function Header({ 
@@ -18,11 +14,9 @@ export function Header({
   user, 
   completionRate,
   onOpenQuickSubmit,
-  currentRole,
-  dbStatus
+  currentRole
 }) {
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showDbInfo, setShowDbInfo] = useState(false);
 
   const notifications = [
     {
@@ -105,86 +99,8 @@ export function Header({
         </div>
       </div>
 
-      {/* Right: Actions, Database Status, Role Switcher, & User Info */}
+      {/* Right: Actions, Role Badge, & User Info */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Database Status Indicator Pill */}
-        <div className="relative">
-          <button
-            onClick={() => setShowDbInfo(!showDbInfo)}
-            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shadow-xs ${
-              dbStatus?.status === 'warning'
-                ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-                : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-            }`}
-            title="Click to view database connection status & metrics"
-          >
-            <span
-              className={`w-2 h-2 rounded-full animate-pulse ${
-                dbStatus?.status === 'warning' ? 'bg-amber-500' : 'bg-emerald-500'
-              }`}
-            ></span>
-            <Database
-              className={`w-3.5 h-3.5 ${
-                dbStatus?.status === 'warning' ? 'text-amber-600' : 'text-emerald-600'
-              }`}
-            />
-            <span className="font-bold">{dbStatus?.type || 'Database Connected'}</span>
-          </button>
-
-          {showDbInfo && (
-            <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-4 z-50 animate-in fade-in zoom-in-95">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <Server
-                    className={`w-4 h-4 ${
-                      dbStatus?.status === 'warning' ? 'text-amber-600' : 'text-emerald-600'
-                    }`}
-                  />
-                  Database Engine Status
-                </span>
-                <span
-                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                    dbStatus?.status === 'warning'
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-emerald-100 text-emerald-800'
-                  }`}
-                >
-                  {dbStatus?.status === 'warning' ? 'Action Required' : 'Active'}
-                </span>
-              </div>
-
-              <div className="space-y-2 text-xs text-slate-600">
-                <div className="flex justify-between py-1 border-b border-slate-50">
-                  <span className="text-slate-400">Database Engine:</span>
-                  <span className="font-bold text-slate-900">{dbStatus?.type || 'SQLite 3 (WAL Mode)'}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-50">
-                  <span className="text-slate-400">Connection Latency:</span>
-                  <span className={`font-bold ${dbStatus?.status === 'warning' ? 'text-amber-600' : 'text-emerald-600'}`}>
-                    {dbStatus?.latency || '< 2ms'}
-                  </span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-50">
-                  <span className="text-slate-400">Cloud Status:</span>
-                  <span className="font-medium text-slate-700">
-                    {dbStatus?.status === 'warning' ? 'Permission Denied (42501)' : dbStatus?.type?.includes('Supabase') ? 'Live Cloud Connected' : 'Local Fallback'}
-                  </span>
-                </div>
-              </div>
-
-              {dbStatus?.status === 'warning' && (
-                <div className="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1">
-                  <p className="font-bold">⚠️ Cloud Permission Denied (42501):</p>
-                  <p>Run <code className="bg-amber-100 px-1 py-0.5 rounded font-mono font-bold">fix_permissions.sql</code> in your Supabase SQL Editor to grant table access to the anon API role.</p>
-                </div>
-              )}
-
-              <div className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
-                All tasks, points, and graded deliverables persist directly to the active database.
-              </div>
-            </div>
-          )}
-        </div>
 
         {/* Authenticated Role Badge (Fixed to authenticated database identity) */}
         <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs border shadow-xs ${currentRoleStyle.badge}`}>
