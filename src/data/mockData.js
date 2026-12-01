@@ -733,6 +733,19 @@ export function calculateRankings(ambassadors) {
   }));
 }
 
+// Helper to resolve which week (1-6) a task belongs to
+export function getTaskWeek(task) {
+  if (typeof task?.week === 'number' && task.week >= 1 && task.week <= 6) {
+    return task.week;
+  }
+  const match = String(task?.assignedDate || '').match(/Week\s*(\d+)/i);
+  if (match) {
+    const num = Number(match[1]);
+    if (num >= 1 && num <= 6) return num;
+  }
+  return 1;
+}
+
 // 8 Task Review Managers overseeing UDGAM'27 CA Evaluations
 export const initialManagers = [
   {

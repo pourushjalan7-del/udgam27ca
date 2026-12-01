@@ -31,7 +31,7 @@ export function OverviewView({
               <span>UDGAM'27 Official Ambassador Portal</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Hello, {user?.name || 'Rahul'} 👋
+              Hello, {user?.name || 'Rahul'}
             </h1>
             <p className="text-sm text-slate-300 max-w-xl font-normal leading-relaxed">
               Welcome to your UDGAM'27 Campus Ambassador Dashboard. Track your assigned outreach tasks, upload proofs, and compete for top national honors with E-Cell, IIT Guwahati.
@@ -62,10 +62,10 @@ export function OverviewView({
         completionRate={completionRate}
       />
 
-      {/* Section B & C: Upcoming Tasks & Recent Submissions Grid */}
+      {/* Section B & C: Weekly Tasks & Recent Submissions Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <UpcomingTasks
-          pendingTasks={pendingTasks}
+          tasks={tasks}
           onSelectTask={onSelectTask}
           onNavigateTasks={onNavigateTasks}
         />

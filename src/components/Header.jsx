@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   Menu, 
   Bell, 
-  ChevronRight, 
   ShieldCheck, 
   UserCheck, 
   Briefcase
@@ -88,11 +87,6 @@ export function Header({
         </button>
 
         <div>
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-            <span>UDGAM'27</span>
-            <ChevronRight className="w-3 h-3 text-slate-400" />
-            <span className="text-orange-600 font-semibold">{titles[currentTab] || 'Dashboard'}</span>
-          </div>
           <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
             {titles[currentTab] || 'Dashboard'}
           </h1>

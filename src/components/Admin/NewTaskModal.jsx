@@ -10,6 +10,7 @@ export function NewTaskModal({ isOpen, onClose, onAddTask }) {
   const [submissionType, setSubmissionType] = useState('link'); // 'link' | 'file' | 'text'
   const [acceptedFormats, setAcceptedFormats] = useState('.pdf');
   const [points, setPoints] = useState(150);
+  const [week, setWeek] = useState(1);
   const [deadline, setDeadline] = useState('Dec 05, 2026');
   const [submissionRequirements, setSubmissionRequirements] = useState('');
   const [instructions, setInstructions] = useState([
@@ -45,6 +46,7 @@ export function NewTaskModal({ isOpen, onClose, onAddTask }) {
       return;
     }
 
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     const newTask = {
       id: `task-${Date.now()}`,
       title: title.trim(),
@@ -55,7 +57,8 @@ export function NewTaskModal({ isOpen, onClose, onAddTask }) {
       submissionType: submissionType,
       acceptedFormats: submissionType === 'file' ? acceptedFormats : undefined,
       placeholderText: submissionType === 'link' ? 'https://...' : undefined,
-      assignedDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      assignedDate: `Week ${week} • ${todayStr}`,
+      week: Number(week),
       deadline: deadline,
       status: 'pending',
       points: Number(points)
@@ -150,8 +153,25 @@ export function NewTaskModal({ isOpen, onClose, onAddTask }) {
             </div>
           </div>
 
-          {/* Submission Format & Points */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Submission Format, Week, Points & Deadline */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Assign to Week *
+              </label>
+              <select
+                value={week}
+                onChange={(e) => setWeek(Number(e.target.value))}
+                className="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+              >
+                {[1, 2, 3, 4, 5, 6].map((wk) => (
+                  <option key={wk} value={wk}>
+                    Week {wk}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Submission Format *
