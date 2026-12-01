@@ -34,14 +34,32 @@ import {
   calculateRankings 
 } from './data/mockData';
 
+function getSavedSessionUser() {
+  try {
+    const savedSession = localStorage.getItem('udgam_session_user');
+    if (savedSession) {
+      const parsed = JSON.parse(savedSession);
+      if (parsed && parsed.username && parsed.role) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
 export function App() {
-  // Authentication & Role State
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
-  const [currentUser, setCurrentUser] = useState(mockUsers.ambassador);
+  // Authentication & Role State (starts logged out unless valid session exists)
+  const initialUser = getSavedSessionUser();
+  const [isLoggedIn, setIsLoggedIn] = useState(Boolean(initialUser));
+  const [currentUser, setCurrentUser] = useState(initialUser);
   const currentRole = currentUser?.role || 'ambassador'; // 'ambassador' | 'manager' | 'admin'
 
   // Navigation State
-  const [currentTab, setCurrentTab] = useState('overview');
+  const [currentTab, setCurrentTab] = useState(() => {
+    if (initialUser?.role === 'admin') return 'admin_overview';
+    if (initialUser?.role === 'manager') return 'submissions';
+    return 'overview';
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Database Connection Status
@@ -103,8 +121,7 @@ export function App() {
         const mapped = dbLeaderboard.map((amb) => ({
           ...amb,
           isCurrentUser: Boolean(
-            (activeUser && (amb.id === activeUser.id || amb.username === activeUser.username)) ||
-            (!activeUser && amb.id === 'amb-5')
+            activeUser && (amb.id === activeUser.id || amb.username === activeUser.username)
           )
         }));
         setLeaderboard(mapped);
@@ -119,22 +136,7 @@ export function App() {
 
   // Real-time lifecycle: Load on mount + recurring 3.5s background polling + focus trigger
   useEffect(() => {
-    // 1. Restore active session if present
-    try {
-      const savedSession = localStorage.getItem('udgam_session_user');
-      if (savedSession) {
-        const parsed = JSON.parse(savedSession);
-        if (parsed && parsed.username) {
-          setCurrentUser(parsed);
-          setIsLoggedIn(true);
-          if (parsed.role === 'admin') setCurrentTab('admin_overview');
-          else if (parsed.role === 'manager') setCurrentTab('submissions');
-          else setCurrentTab('overview');
-        }
-      }
-    } catch (e) {}
-
-    // 2. Initial synchronization
+    // 1. Initial synchronization
     syncDatabaseData(false);
 
     // 3. Real-time background polling interval (20s in production for 1000+ CAs, 3.5s in dev)
@@ -278,10 +280,20 @@ export function App() {
         setCurrentTab('overview');
       }
 
+      // Immediately re-map leaderboard isCurrentUser for the logged-in user
+      setLeaderboard((prev) =>
+        prev.map((amb) => ({
+          ...amb,
+          isCurrentUser: Boolean(
+            amb.id === authenticatedUser.id || amb.username === authenticatedUser.username
+          )
+        }))
+      );
+
       setToast({
         type: 'success',
         title: `Welcome, ${authenticatedUser.name}!`,
-        message: `Authenticated via database as ${authenticatedUser.roleTitle || authenticatedUser.role}.`,
+        message: `Signed in as ${authenticatedUser.roleTitle || authenticatedUser.role}.`,
       });
 
       return { success: true, user: authenticatedUser };
@@ -293,6 +305,7 @@ export function App() {
   // 3. Logout Handler
   const handleLogout = () => {
     setIsLoggedIn(false);
+    setCurrentUser(null);
     try {
       localStorage.removeItem('udgam_session_user');
     } catch (e) {}
@@ -581,7 +594,7 @@ export function App() {
   };
 
   // If not logged in, show Login Page
-  if (!isLoggedIn) {
+  if (!isLoggedIn || !currentUser) {
     return (
       <>
         <LoginPage onLogin={handleLogin} />

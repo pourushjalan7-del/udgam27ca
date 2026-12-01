@@ -441,6 +441,7 @@ export const dbService = {
         if (rows && rows.length > 0) {
           const mappedRows = rows.map(row => ({
             id: row.ambassador_id,
+            username: row.users?.username || '',
             name: row.users?.name || 'Ambassador',
             college: row.users?.college || 'College',
             email: row.users?.email || '',
@@ -449,7 +450,7 @@ export const dbService = {
             tasksCompleted: row.tasks_completed || 0,
             score: row.total_score || 0,
             rank: row.current_rank,
-            isCurrentUser: row.users?.username === 'rahul123'
+            isCurrentUser: false
           }));
           return calculateRankings(mappedRows);
         }
@@ -701,16 +702,36 @@ export const dbService = {
 
   // 6. Real Database Authentication
   login: async (username, password) => {
+    const cleanUsername = String(username || '').trim();
+    const cleanPassword = String(password || '');
+
     // A. Check Supabase (if configured)
     if (isSupabaseConfigured) {
       try {
-        const { data, error } = await supabase
+        let { data, error } = await supabase
           .from('users')
           .select('*')
-          .eq('username', username)
-          .single();
+          .eq('username', cleanUsername)
+          .maybeSingle();
 
-        if (!error && data) {
+        if (!data && !error) {
+          const emailRes = await supabase
+            .from('users')
+            .select('*')
+            .eq('email', cleanUsername)
+            .maybeSingle();
+          data = emailRes.data;
+          error = emailRes.error;
+        }
+
+        if (!error) {
+          if (!data) {
+            return { success: false, error: 'Invalid username or password.' };
+          }
+          if (data.password_hash && data.password_hash !== cleanPassword) {
+            return { success: false, error: 'Incorrect password. Please try again.' };
+          }
+
           return {
             success: true,
             user: {
@@ -745,7 +766,7 @@ export const dbService = {
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ username: cleanUsername, password: cleanPassword })
       });
 
       const json = await res.json();
@@ -755,20 +776,23 @@ export const dbService = {
         return { success: false, error: json.error || 'Invalid credentials' };
       }
     } catch (err) {
-      console.warn('Database login endpoint unreachable, using local fallback:', err);
+      console.warn('Database login endpoint unreachable:', err);
     }
 
-    // C. Fallback for offline mode
-    const roleGuess = username.toLowerCase().includes('admin')
-      ? 'admin'
-      : username.toLowerCase().includes('manager')
-      ? 'manager'
-      : 'ambassador';
+    // C. Offline fallback only for exact built-in accounts
+    if (cleanUsername === 'admin' && cleanPassword === 'admin123') {
+      return { success: true, user: mockUsers.admin, isFallback: true };
+    }
+    if (cleanUsername === 'manager' && cleanPassword === 'manager123') {
+      return { success: true, user: mockUsers.manager, isFallback: true };
+    }
+    if (cleanUsername === 'rahul123' && cleanPassword === 'password123') {
+      return { success: true, user: mockUsers.ambassador, isFallback: true };
+    }
 
     return {
-      success: true,
-      user: mockUsers[roleGuess] || mockUsers.ambassador,
-      isFallback: true
+      success: false,
+      error: 'Invalid username or password.'
     };
   }
 };

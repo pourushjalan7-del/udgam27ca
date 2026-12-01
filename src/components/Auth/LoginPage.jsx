@@ -5,34 +5,15 @@ import {
   Lock, 
   User, 
   Sparkles, 
-  ArrowRight, 
-  ShieldCheck, 
-  Briefcase, 
-  UserCheck 
+  ArrowRight
 } from 'lucide-react';
 
 export function LoginPage({ onLogin }) {
-  const [username, setUsername] = useState('rahul123');
-  const [password, setPassword] = useState('password123');
-  const [selectedRole, setSelectedRole] = useState('ambassador'); // 'ambassador' | 'manager' | 'admin'
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-
-  const handleSelectRole = (role) => {
-    setSelectedRole(role);
-    if (role === 'admin') {
-      setUsername('admin');
-      setPassword('admin123');
-    } else if (role === 'manager') {
-      setUsername('manager');
-      setPassword('manager123');
-    } else {
-      setUsername('rahul123');
-      setPassword('password123');
-    }
-    setError('');
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -77,11 +58,6 @@ export function LoginPage({ onLogin }) {
             <p className="text-[11px] text-slate-400 tracking-wide font-medium">E-CELL IIT GUWAHATI</p>
           </div>
         </div>
-
-        <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400 bg-slate-800/60 border border-slate-700/60 rounded-full px-3 py-1.5 backdrop-blur-md">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Role-Based Access: Admin • Manager • Ambassador</span>
-        </div>
       </header>
 
       {/* Center Auth Card */}
@@ -92,61 +68,14 @@ export function LoginPage({ onLogin }) {
             <div className="text-center mb-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/25 text-orange-400 text-xs font-semibold mb-3">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Enterprise Student & Staff Portal</span>
+                <span>UDGAM'27 Portal Login</span>
               </div>
               <h1 className="text-2xl font-bold text-white tracking-tight">
                 Welcome to UDGAM'27
               </h1>
               <p className="text-sm text-slate-400 mt-1 font-normal">
-                Sign in to your authorized workspace
+                Sign in with your account credentials
               </p>
-            </div>
-
-            {/* Quick Persona Selector */}
-            <div className="mb-6">
-              <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 text-center">
-                Select Sign-in Persona for Preview:
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleSelectRole('ambassador')}
-                  className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1 ${
-                    selectedRole === 'ambassador'
-                      ? 'bg-orange-500/20 border-orange-500 text-orange-300 shadow-sm'
-                      : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <UserCheck className="w-4 h-4" />
-                  <span className="text-[11px] font-bold">Ambassador</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectRole('manager')}
-                  className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1 ${
-                    selectedRole === 'manager'
-                      ? 'bg-indigo-500/20 border-indigo-500 text-indigo-300 shadow-sm'
-                      : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Briefcase className="w-4 h-4" />
-                  <span className="text-[11px] font-bold">Manager</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectRole('admin')}
-                  className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1 ${
-                    selectedRole === 'admin'
-                      ? 'bg-amber-500/20 border-amber-500 text-amber-300 shadow-sm'
-                      : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                  <span className="text-[11px] font-bold">Super Admin</span>
-                </button>
-              </div>
             </div>
 
             {error && (
@@ -170,6 +99,7 @@ export function LoginPage({ onLogin }) {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Enter your username"
+                    autoComplete="username"
                     className="w-full bg-slate-950/80 border border-slate-800 text-white rounded-xl pl-10 pr-4 py-2.5 text-sm placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all font-mono"
                   />
                 </div>
@@ -188,6 +118,7 @@ export function LoginPage({ onLogin }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
+                    autoComplete="current-password"
                     className="w-full bg-slate-950/80 border border-slate-800 text-white rounded-xl pl-10 pr-11 py-2.5 text-sm placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all"
                   />
                   <button
@@ -210,18 +141,12 @@ export function LoginPage({ onLogin }) {
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 ) : (
                   <>
-                    <span>Enter {selectedRole === 'admin' ? 'Admin Dashboard' : selectedRole === 'manager' ? 'Manager Dashboard' : 'Ambassador Portal'}</span>
+                    <span>Sign In</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </>
                 )}
               </button>
             </form>
-
-            <div className="mt-6 pt-5 border-t border-slate-800 text-center">
-              <p className="text-[11px] text-slate-400">
-                Active credentials for demo: <span className="text-orange-400 font-mono">admin</span>, <span className="text-indigo-400 font-mono">manager</span>, or <span className="text-orange-400 font-mono">rahul123</span>
-              </p>
-            </div>
           </div>
         </div>
       </main>
