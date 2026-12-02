@@ -55,7 +55,7 @@ export const dbService = {
           .select('*')
           .order('created_at', { ascending: true });
 
-        if (!error && data && data.length > 0) {
+        if (!error && Array.isArray(data)) {
           return data.map(t => ({
             id: t.id,
             title: t.title,
@@ -203,7 +203,7 @@ export const dbService = {
           if (!rawErr && rawData) rows = rawData;
         }
 
-        if (rows && rows.length > 0) {
+        if (Array.isArray(rows)) {
           return rows.map(s => {
             const resolvedTask = initialTasks.find(t => t.id === s.task_id);
             return {
@@ -486,7 +486,7 @@ export const dbService = {
           .select('*')
           .order('manager_id', { ascending: true });
 
-        if (!error && data && data.length > 0) {
+        if (!error && Array.isArray(data)) {
           return data.map(m => ({
             id: m.id,
             userId: m.user_id,

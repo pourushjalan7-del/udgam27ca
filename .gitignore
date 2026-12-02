@@ -35,3 +35,5 @@ lerna-debug.log*
 # Local SQLite database & uploads
 server/data/
 server/uploads/
+supabase_import/
+

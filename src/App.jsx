@@ -24,6 +24,7 @@ import { NewManagerModal } from './components/Admin/NewManagerModal';
 
 // Database Service Layer (Universal PostgreSQL / SQLite Adapter)
 import { dbService } from './services/dbService';
+import { isSupabaseConfigured } from './services/supabaseClient';
 
 import { 
   mockUsers, 
@@ -69,11 +70,11 @@ export function App() {
     latency: '< 2ms'
   });
 
-  // Core Data State (Initialized with seed, synced with DB)
-  const [tasks, setTasks] = useState(initialTasks);
-  const [submissions, setSubmissions] = useState(initialSubmissions);
-  const [leaderboard, setLeaderboard] = useState(() => calculateRankings(initialLeaderboard));
-  const [managers, setManagers] = useState(initialManagers);
+  // Core Data State (Empty until Supabase loads when cloud DB is configured)
+  const [tasks, setTasks] = useState(() => (isSupabaseConfigured ? [] : initialTasks));
+  const [submissions, setSubmissions] = useState(() => (isSupabaseConfigured ? [] : initialSubmissions));
+  const [leaderboard, setLeaderboard] = useState(() => (isSupabaseConfigured ? [] : calculateRankings(initialLeaderboard)));
+  const [managers, setManagers] = useState(() => (isSupabaseConfigured ? [] : initialManagers));
 
   // Modal States
   const [selectedTask, setSelectedTask] = useState(null);
@@ -110,13 +111,13 @@ export function App() {
         dbService.getManagers()
       ]);
 
-      if (Array.isArray(dbTasks) && dbTasks.length > 0) {
+      if (Array.isArray(dbTasks)) {
         setTasks(dbTasks);
       }
       if (Array.isArray(dbSubmissions)) {
         setSubmissions(dbSubmissions);
       }
-      if (Array.isArray(dbLeaderboard) && dbLeaderboard.length > 0) {
+      if (Array.isArray(dbLeaderboard)) {
         const activeUser = currentUserRef.current;
         const mapped = dbLeaderboard.map((amb) => ({
           ...amb,
@@ -126,7 +127,7 @@ export function App() {
         }));
         setLeaderboard(mapped);
       }
-      if (Array.isArray(dbManagers) && dbManagers.length > 0) {
+      if (Array.isArray(dbManagers)) {
         setManagers(dbManagers);
       }
     } catch (err) {
