@@ -89,7 +89,7 @@ export function ManagerDirectory({
             Manager Directory & Review Team
           </h1>
           <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-            Oversee all 20 Task Evaluation Managers, track assigned verification domains, review backlogs, and inspect grading turnaround benchmarks.
+            Oversee all {totalManagers} Task Evaluation Managers, track assigned verification domains, review backlogs, and inspect grading turnaround benchmarks.
           </p>
         </div>
 
@@ -129,7 +129,7 @@ export function ManagerDirectory({
           </div>
           <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-2">{totalGraded}</p>
           <p className="text-[11px] text-slate-500 font-medium mt-1">
-            Across 12 Summit Deliverables
+            Across Summit Deliverables
           </p>
         </div>
 

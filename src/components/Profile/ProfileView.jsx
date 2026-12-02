@@ -88,7 +88,7 @@ export function ProfileView({ user, onLogout, tasksCount, completedCount, rank }
                 {isAmbassador ? 'National Rank' : 'Portal Authority'}
               </span>
               <span className="text-lg font-black text-slate-900 mt-0.5 block">
-                {isAmbassador ? `#${rank || 5}` : isAdmin ? 'Super Admin' : 'Manager'}
+                {isAmbassador ? (rank ? `#${rank}` : '—') : isAdmin ? 'Super Admin' : 'Manager'}
               </span>
             </div>
             <div className="text-center p-2 sm:border-l border-slate-200">

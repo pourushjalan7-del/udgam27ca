@@ -64,65 +64,81 @@ export function ManagerTasksView({ tasks, submissions, onFilterSubmissionsByTask
       </div>
 
       {/* Task Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filteredTasks.map((task) => {
-          const taskSubmissions = submissions.filter((s) => s.taskId === task.id);
-          const pendingForThis = taskSubmissions.filter((s) => s.status === 'pending_review').length;
+      {filteredTasks.length === 0 ? (
+        <div className="bg-white rounded-2xl p-12 text-center border border-slate-200/80 shadow-subtle">
+          <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <CheckSquare className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-bold text-slate-800">
+            {tasks.length === 0 ? 'No tasks in database yet' : 'No matching tasks found'}
+          </h3>
+          <p className="text-xs text-slate-500 mt-1">
+            {tasks.length === 0
+              ? 'Tasks deployed by Super Admin will appear here automatically.'
+              : 'Try adjusting your search query.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredTasks.map((task) => {
+            const taskSubmissions = submissions.filter((s) => s.taskId === task.id);
+            const pendingForThis = taskSubmissions.filter((s) => s.status === 'pending_review').length;
 
-          return (
-            <div
-              key={task.id}
-              className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-subtle hover:shadow-card transition-all duration-200 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <FormatBadge type={task.submissionType} />
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200 flex items-center gap-1">
-                      <Lock className="w-3 h-3 text-slate-400" />
-                      {task.points} pts
+            return (
+              <div
+                key={task.id}
+                className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-subtle hover:shadow-card transition-all duration-200 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <FormatBadge type={task.submissionType} />
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200 flex items-center gap-1">
+                        <Lock className="w-3 h-3 text-slate-400" />
+                        {task.points} pts
+                      </span>
+                    </div>
+                  </div>
+
+                  <h3 className="text-sm font-bold text-slate-900 line-clamp-2 leading-snug mb-2">
+                    {task.title}
+                  </h3>
+                  <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed mb-4">
+                    {task.shortDescription}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 space-y-3">
+                  <div className="flex items-center justify-between text-xs text-slate-500">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                      Due: <strong className="text-slate-700">{task.deadline}</strong>
+                    </span>
+                    <span className="font-semibold text-slate-700">
+                      {taskSubmissions.length} Submissions
                     </span>
                   </div>
+
+                  {pendingForThis > 0 && (
+                    <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center justify-between">
+                      <span>{pendingForThis} pending grading</span>
+                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    </div>
+                  )}
+
+                  <button
+                    onClick={() => onFilterSubmissionsByTask(task.id)}
+                    className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Review Submissions ({taskSubmissions.length})</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-
-                <h3 className="text-sm font-bold text-slate-900 line-clamp-2 leading-snug mb-2">
-                  {task.title}
-                </h3>
-                <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed mb-4">
-                  {task.shortDescription}
-                </p>
               </div>
-
-              <div className="pt-4 border-t border-slate-100 space-y-3">
-                <div className="flex items-center justify-between text-xs text-slate-500">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    Due: <strong className="text-slate-700">{task.deadline}</strong>
-                  </span>
-                  <span className="font-semibold text-slate-700">
-                    {taskSubmissions.length} Submissions
-                  </span>
-                </div>
-
-                {pendingForThis > 0 && (
-                  <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center justify-between">
-                    <span>{pendingForThis} pending grading</span>
-                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                  </div>
-                )}
-
-                <button
-                  onClick={() => onFilterSubmissionsByTask(task.id)}
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <span>Review Submissions ({taskSubmissions.length})</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

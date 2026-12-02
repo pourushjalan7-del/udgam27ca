@@ -72,8 +72,9 @@ export const dbService = {
           }));
         }
       } catch (err) {
-        console.warn('Supabase fetch failed, trying local DB:', err);
+        console.warn('Supabase fetch failed:', err);
       }
+      return null;
     }
 
     // B. Check Local Backend API
@@ -97,7 +98,7 @@ export const dbService = {
       // Fallback
     }
 
-    // C. Fallback mock data
+    // C. Fallback mock data (only when Supabase is not configured)
     return initialTasks;
   },
 
@@ -234,6 +235,7 @@ export const dbService = {
       } catch (err) {
         console.warn('Supabase getSubmissions failed:', err);
       }
+      return null;
     }
 
     // B. Local API
@@ -249,7 +251,7 @@ export const dbService = {
       // Fallback
     }
 
-    // C. Fallback mock data
+    // C. Fallback mock data (only when Supabase is not configured)
     return initialSubmissions;
   },
 
@@ -457,6 +459,7 @@ export const dbService = {
       } catch (e) {
         console.warn('Supabase getLeaderboard query failed:', e);
       }
+      return null;
     }
 
     // B. Local API
@@ -472,7 +475,7 @@ export const dbService = {
       // Fallback
     }
 
-    // C. Fallback
+    // C. Fallback (only when Supabase is not configured)
     return calculateRankings(initialLeaderboard);
   },
 
@@ -508,6 +511,7 @@ export const dbService = {
       } catch (e) {
         // Fallback
       }
+      return null;
     }
 
     // B. Local API

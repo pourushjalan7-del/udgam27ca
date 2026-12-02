@@ -46,7 +46,9 @@ export function OverviewView({
             <div>
               <p className="text-xs text-slate-300 uppercase tracking-wider font-semibold">National Rank</p>
               <div className="flex items-baseline gap-1.5 mt-0.5">
-                <span className="text-2xl font-black text-white">#{userLeaderboardEntry?.rank || 5}</span>
+                <span className="text-2xl font-black text-white">
+                  {userLeaderboardEntry?.rank ? `#${userLeaderboardEntry.rank}` : '—'}
+                </span>
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">{user?.college}</p>
             </div>

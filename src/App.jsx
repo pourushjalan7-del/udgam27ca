@@ -202,8 +202,9 @@ export function App() {
         };
       }
 
-      // Preserve sample completed state for Rahul Sharma (amb-5) for tasks 1-7 if initial demo
+      // Preserve sample completed state for Rahul Sharma (amb-5) for tasks 1-7 only in offline demo mode
       if (
+        !isSupabaseConfigured &&
         (currentUser?.id === 'amb-5' || currentUser?.username === 'rahul123') &&
         ['task-1', 'task-2', 'task-3', 'task-4', 'task-5', 'task-6', 'task-7'].includes(t.id)
       ) {
@@ -675,7 +676,7 @@ export function App() {
               onLogout={handleLogout}
               tasksCount={totalTasks}
               completedCount={completedTasks}
-              rank={userLeaderboardEntry?.rank || 5}
+              rank={userLeaderboardEntry?.rank}
             />
           )}
 
