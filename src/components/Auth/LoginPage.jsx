@@ -47,8 +47,8 @@ export function LoginPage({ onLogin }) {
       {/* Top Brand Bar */}
       <header className="relative z-10 max-w-7xl mx-auto w-full px-6 py-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/25 border border-orange-400/30">
-            <span className="font-extrabold text-white text-lg tracking-wider">U</span>
+          <div className="w-10 h-10 rounded-xl bg-[#FFF9EF] flex items-center justify-center shadow-lg shadow-orange-500/20 border border-orange-400/30 p-1 overflow-hidden">
+            <img src="/udgam-logo.png" alt="UDGAM'27 Logo" className="w-full h-full object-contain" />
           </div>
           <div>
             <div className="flex items-center gap-2">

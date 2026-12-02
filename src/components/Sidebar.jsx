@@ -140,14 +140,14 @@ export function Sidebar({
       {/* Brand Header */}
       <div className="p-6 border-b border-slate-800/80 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-lg border ${
+          <div className={`w-10 h-10 rounded-xl bg-[#FFF9EF] flex items-center justify-center shadow-lg border p-1 overflow-hidden ${
             isAdmin 
-              ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-400/40 shadow-amber-500/20'
+              ? 'border-amber-400/50 shadow-amber-500/20'
               : isManager
-              ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-indigo-400/40 shadow-indigo-500/20'
-              : 'bg-gradient-to-br from-orange-500 to-orange-600 text-white border-orange-400/30 shadow-orange-500/20'
+              ? 'border-indigo-400/50 shadow-indigo-500/20'
+              : 'border-orange-400/40 shadow-orange-500/20'
           }`}>
-            <span className="font-extrabold text-white text-lg tracking-wider">U</span>
+            <img src="/udgam-logo.png" alt="UDGAM'27 Logo" className="w-full h-full object-contain" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
