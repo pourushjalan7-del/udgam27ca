@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { 
   Menu, 
-  Bell, 
   ShieldCheck, 
   UserCheck, 
   Briefcase
@@ -15,35 +14,6 @@ export function Header({
   onOpenQuickSubmit,
   currentRole
 }) {
-  const [showNotifications, setShowNotifications] = useState(false);
-
-  const notifications =
-    currentRole === 'ambassador'
-      ? []
-      : [
-          {
-            id: 1,
-            title: "Real Database Connected",
-            time: "Just now",
-            desc: "Connected to SQLite / PostgreSQL database server with live persistence.",
-            read: false
-          },
-          {
-            id: 2,
-            title: "Submission Queue Ready",
-            time: "10 mins ago",
-            desc: "Submissions across all CAs are stored with real file attachments.",
-            read: false
-          },
-          {
-            id: 3,
-            title: "UDGAM'27 Summit Update",
-            time: "1 day ago",
-            desc: "120+ Campus Ambassadors active across 18 states.",
-            read: true
-          }
-        ];
-
   const titles = {
     overview: 'Ambassador Overview',
     tasks: 'Task Management',
@@ -114,54 +84,6 @@ export function Header({
             <span>Submit Task</span>
           </button>
         )}
-
-        {/* Notification Bell Dropdown */}
-        <div className="relative">
-          <button
-            onClick={() => setShowNotifications(!showNotifications)}
-            className="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors focus:outline-none"
-            aria-label="Notifications"
-          >
-            <Bell className="w-4 h-4" />
-            {notifications.length > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-orange-500 ring-2 ring-white"></span>
-            )}
-          </button>
-
-          {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-88 bg-white rounded-2xl shadow-xl border border-slate-200 py-3 z-50 animate-in fade-in zoom-in-95">
-              <div className="px-4 pb-2 border-b border-slate-100 flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  {currentRole === 'ambassador' ? 'Notifications' : 'Summit Updates'}
-                </span>
-                {notifications.length > 0 && (
-                  <span className="text-[11px] text-orange-600 font-semibold">Live DB Active</span>
-                )}
-              </div>
-              <div className="divide-y divide-slate-50 max-h-72 overflow-y-auto">
-                {notifications.length === 0 ? (
-                  <div className="py-8 px-4 text-center">
-                    <p className="text-xs font-semibold text-slate-700">No notifications</p>
-                    <p className="text-[11px] text-slate-400 mt-1">You are all caught up.</p>
-                  </div>
-                ) : (
-                  notifications.map((n) => (
-                    <div key={n.id} className="p-3.5 hover:bg-slate-50 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold text-slate-900">{n.title}</p>
-                        <span className="text-[10px] text-slate-400">{n.time}</span>
-                      </div>
-                      <p className="text-xs text-slate-600 mt-1 leading-relaxed">{n.desc}</p>
-                    </div>
-                  ))
-                )}
-              </div>
-              <div className="px-4 pt-2 border-t border-slate-100 text-center">
-                <span className="text-[11px] text-slate-400">E-Cell IIT Guwahati Broadcast Center</span>
-              </div>
-            </div>
-          )}
-        </div>
 
         {/* User Pill */}
         <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
